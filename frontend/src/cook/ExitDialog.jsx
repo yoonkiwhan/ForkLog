@@ -9,7 +9,7 @@ export default function ExitDialog({ onKeepCooking, onStop }) {
       aria-labelledby="exit-dialog-title"
     >
       <div
-        className="rounded-xl bg-stone-800 border border-stone-600 p-6 shadow-xl max-w-sm mx-4"
+        className="rounded-xl bg-gray-800 border border-gray-600 p-6 shadow-xl max-w-sm mx-4"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="exit-dialog-title" className="text-lg font-semibold text-white mb-3">
@@ -19,7 +19,7 @@ export default function ExitDialog({ onKeepCooking, onStop }) {
           <button
             type="button"
             onClick={onKeepCooking}
-            className="rounded-lg border border-stone-500 px-4 py-2 text-sm font-medium text-stone-200 hover:bg-stone-700"
+            className="rounded-lg border border-gray-500 px-4 py-2 text-sm font-medium text-gray-200 hover:bg-gray-700"
           >
             Keep cooking
           </button>

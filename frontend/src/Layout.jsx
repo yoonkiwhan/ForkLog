@@ -9,11 +9,11 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-stone-200 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b border-gray-700 bg-gray-800/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link
             to="/"
-            className="font-display font-semibold text-xl text-stone-800 hover:text-amber-700 transition-colors"
+            className="font-display font-semibold text-xl text-white hover:text-indigo-300 transition-colors"
           >
             ForkLog
           </Link>
@@ -23,8 +23,8 @@ export default function Layout() {
               className={`text-sm font-medium ${
                 isActive("/") &&
                 !location.pathname.match(/\/cook\/|\/import|\/create|\/meals/)
-                  ? "text-amber-600"
-                  : "text-stone-500 hover:text-stone-700"
+                  ? "text-indigo-400"
+                  : "text-gray-400 hover:text-white"
               }`}
             >
               My recipes
@@ -33,8 +33,8 @@ export default function Layout() {
               to="/meals"
               className={`text-sm font-medium ${
                 isActive("/meals")
-                  ? "text-amber-600"
-                  : "text-stone-500 hover:text-stone-700"
+                  ? "text-indigo-400"
+                  : "text-gray-400 hover:text-white"
               }`}
             >
               My meals
@@ -43,19 +43,19 @@ export default function Layout() {
               to="/import"
               className={`text-sm font-medium ${
                 isActive("/import")
-                  ? "text-amber-600"
-                  : "text-stone-500 hover:text-stone-700"
+                  ? "text-indigo-400"
+                  : "text-gray-400 hover:text-white"
               }`}
             >
               Import
             </Link>
             {user && (
-              <span className="text-sm text-stone-500">{user.username}</span>
+              <span className="text-sm text-gray-400">{user.username}</span>
             )}
             <button
               type="button"
               onClick={backToTaurus}
-              className="text-sm font-medium text-stone-500 hover:text-stone-700"
+              className="text-sm font-medium text-gray-400 hover:text-white"
             >
               Taurus Holdings
             </button>

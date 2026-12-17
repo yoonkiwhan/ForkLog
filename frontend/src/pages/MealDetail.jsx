@@ -26,14 +26,14 @@ export default function MealDetail() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="animate-pulse text-stone-400">Loading meal…</div>
+        <div className="animate-pulse text-gray-500">Loading meal…</div>
       </div>
     );
   }
 
   if (error || !meal) {
     return (
-      <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3">
+      <div className="rounded-lg bg-red-900/30 border border-red-800 text-red-200 px-4 py-3">
         {error || "Meal not found"}
       </div>
     );
@@ -49,18 +49,18 @@ export default function MealDetail() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="font-display font-semibold text-2xl text-stone-800">
+          <h1 className="font-display font-semibold text-2xl text-white">
             Meal
           </h1>
-          <div className="text-stone-500 mt-1">
+          <div className="text-gray-400 mt-1">
             <Link
               to={`/recipes/${recipeSlug}`}
-              className="text-amber-600 hover:text-amber-700 font-medium"
+              className="text-indigo-400 hover:text-indigo-300 font-medium"
             >
               {title}
             </Link>
             {versionLabel && (
-              <span className="ml-2 text-xs rounded-full bg-stone-100 px-2 py-0.5 font-medium text-stone-600">
+              <span className="ml-2 text-xs rounded-full bg-gray-700 px-2 py-0.5 font-medium text-gray-300">
                 {versionLabel}
               </span>
             )}
@@ -69,55 +69,55 @@ export default function MealDetail() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
+          className="rounded-lg border border-gray-600 px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700"
         >
           Back
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-2">
-          <div className="text-sm text-stone-500">Started</div>
-          <div className="font-medium text-stone-800">{formatDateTime(meal.started_at)}</div>
+        <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-2">
+          <div className="text-sm text-gray-400">Started</div>
+          <div className="font-medium text-white">{formatDateTime(meal.started_at)}</div>
         </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-2">
-          <div className="text-sm text-stone-500">Ended</div>
-          <div className="font-medium text-stone-800">{formatDateTime(meal.ended_at)}</div>
+        <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-2">
+          <div className="text-sm text-gray-400">Ended</div>
+          <div className="font-medium text-white">{formatDateTime(meal.ended_at)}</div>
         </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-2">
-          <div className="text-sm text-stone-500">Rating</div>
-          <div className="font-medium text-stone-800">
+        <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-2">
+          <div className="text-sm text-gray-400">Rating</div>
+          <div className="font-medium text-white">
             {meal.rating != null ? meal.rating : "—"}
           </div>
         </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-2">
-          <div className="text-sm text-stone-500">Steps logged</div>
-          <div className="font-medium text-stone-800">
+        <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-2">
+          <div className="text-sm text-gray-400">Steps logged</div>
+          <div className="font-medium text-white">
             {meal.step_durations_seconds?.length || 0}
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-3">
-        <div className="text-sm font-medium text-stone-700">Notes</div>
-        <div className="text-sm text-stone-700 whitespace-pre-wrap">
+      <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-3">
+        <div className="text-sm font-medium text-gray-200">Notes</div>
+        <div className="text-sm text-gray-200 whitespace-pre-wrap">
           {meal.session_notes || "—"}
         </div>
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-3">
-        <div className="text-sm font-medium text-stone-700">Modifications</div>
-        <div className="text-sm text-stone-700 whitespace-pre-wrap">
+      <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-3">
+        <div className="text-sm font-medium text-gray-200">Modifications</div>
+        <div className="text-sm text-gray-200 whitespace-pre-wrap">
           {meal.modifications || "—"}
         </div>
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-2">
-        <div className="text-sm font-medium text-stone-700 mb-2">Time per step</div>
+      <div className="rounded-xl border border-gray-700 bg-gray-800 p-4 space-y-2">
+        <div className="text-sm font-medium text-gray-200 mb-2">Time per step</div>
         {(meal.step_durations_seconds || []).length === 0 ? (
-          <div className="text-sm text-stone-500">No step timings recorded.</div>
+          <div className="text-sm text-gray-400">No step timings recorded.</div>
         ) : (
-          <ul className="text-sm text-stone-700 space-y-1">
+          <ul className="text-sm text-gray-200 space-y-1">
             {meal.step_durations_seconds.map((sec, i) => (
               <li key={i}>
                 Step {i + 1}: {Math.floor(sec / 60)}m {sec % 60}s

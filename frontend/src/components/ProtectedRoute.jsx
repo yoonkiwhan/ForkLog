@@ -3,12 +3,12 @@ import { useAuth } from "../context/AuthContext";
 function Notice({ title, children, onBack }) {
   return (
     <div className="flex flex-col justify-center items-center min-h-[60vh] gap-3 px-4 text-center">
-      <h1 className="text-xl font-semibold text-stone-800">{title}</h1>
-      <p className="text-stone-500 max-w-md">{children}</p>
+      <h1 className="text-xl font-semibold text-white">{title}</h1>
+      <p className="text-gray-400 max-w-md">{children}</p>
       <button
         type="button"
         onClick={onBack}
-        className="mt-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700"
+        className="mt-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
       >
         Back to Taurus Holdings
       </button>
@@ -37,7 +37,7 @@ export default function ProtectedRoute({ children }) {
   if (status !== "ok") {
     return (
       <div className="flex justify-center items-center min-h-[40vh]">
-        <p className="text-stone-500">Loading…</p>
+        <p className="text-gray-400">Loading…</p>
       </div>
     );
   }

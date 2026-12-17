@@ -1,10 +1,10 @@
 import { NOTE_TYPES, NUTRITION_KEYS } from "./recipeForm.js";
 
 export const inputCls =
-  "w-full rounded-lg border border-stone-200 px-3 py-2 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400";
-const labelCls = "block text-sm font-medium text-stone-600 mb-1";
+  "w-full rounded-lg border border-gray-700 px-3 py-2 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400";
+const labelCls = "block text-sm font-medium text-gray-300 mb-1";
 const sectionCls = "space-y-3";
-const smallInput = "rounded border border-stone-200 px-2 py-1 text-sm";
+const smallInput = "rounded border border-gray-700 px-2 py-1 text-sm";
 const intOrBlank = (v) => (v ? parseInt(v, 10) : "");
 
 function Section({ title, onAdd, children }) {
@@ -12,13 +12,13 @@ function Section({ title, onAdd, children }) {
     <section className={sectionCls}>
       {onAdd ? (
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-stone-800">{title}</h3>
-          <button type="button" onClick={onAdd} className="text-sm text-amber-600 hover:underline">
+          <h3 className="font-semibold text-white">{title}</h3>
+          <button type="button" onClick={onAdd} className="text-sm text-indigo-400 hover:underline">
             + Add
           </button>
         </div>
       ) : (
-        <h3 className="font-semibold text-stone-800">{title}</h3>
+        <h3 className="font-semibold text-white">{title}</h3>
       )}
       {children}
     </section>
@@ -27,7 +27,7 @@ function Section({ title, onAdd, children }) {
 
 function RemoveButton({ onClick }) {
   return (
-    <button type="button" onClick={onClick} className="text-red-500 hover:underline text-sm">
+    <button type="button" onClick={onClick} className="text-red-400 hover:underline text-sm">
       Remove
     </button>
   );
@@ -122,12 +122,12 @@ export function IngredientsSection({ ingredients, actions }) {
     <Section title="Ingredients" onAdd={() => actions.addItem("ingredients")}>
       <ul className="space-y-2">
         {ingredients.map((ing, i) => (
-          <li key={i} className="flex flex-wrap items-start gap-2 rounded-lg border border-stone-100 bg-stone-50/50 p-2">
+          <li key={i} className="flex flex-wrap items-start gap-2 rounded-lg border border-gray-700 bg-gray-800/50 p-2">
             {textInput(ing, i, "quantity", "Qty", "w-16")}
             {textInput(ing, i, "unit", "Unit", "w-20")}
             {textInput(ing, i, "name", "Name", "min-w-[140px] flex-1")}
             {textInput(ing, i, "preparation", "Prep", "w-24")}
-            <label className="flex items-center gap-1 text-sm text-stone-500">
+            <label className="flex items-center gap-1 text-sm text-gray-400">
               <input type="checkbox" checked={!!ing.optional} onChange={(e) => set(i, "optional", e.target.checked)} />
               Optional
             </label>
@@ -145,9 +145,9 @@ export function StepsSection({ steps, actions }) {
     <Section title="Steps" onAdd={() => actions.addItem("steps")}>
       <ul className="space-y-3">
         {steps.map((step, i) => (
-          <li key={i} className="rounded-lg border border-stone-100 bg-stone-50/50 p-3">
+          <li key={i} className="rounded-lg border border-gray-700 bg-gray-800/50 p-3">
             <div className="flex justify-between gap-2 mb-2">
-              <span className="text-sm font-medium text-stone-500">Step {i + 1}</span>
+              <span className="text-sm font-medium text-gray-400">Step {i + 1}</span>
               <RemoveButton onClick={() => actions.removeItem("steps", i)} />
             </div>
             <textarea

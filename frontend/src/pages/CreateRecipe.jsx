@@ -33,15 +33,15 @@ export default function CreateRecipe() {
 
   return (
     <div>
-      <h1 className="font-display font-semibold text-2xl text-stone-800 mb-2">
+      <h1 className="font-display font-semibold text-2xl text-white mb-2">
         Create recipe
       </h1>
-      <p className="text-stone-500 text-sm mb-6">
+      <p className="text-gray-400 text-sm mb-6">
         Add a new recipe from scratch. Fill in the sections below; you can add
         ingredients, steps, and more.
       </p>
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm mb-4">
+        <div className="rounded-lg bg-red-900/30 border border-red-800 text-red-200 px-4 py-3 text-sm mb-4">
           {error}
         </div>
       )}

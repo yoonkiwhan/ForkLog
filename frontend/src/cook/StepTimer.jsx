@@ -80,8 +80,8 @@ export default function StepTimer({ defaultMinutes, onTimerEnd, children }) {
       <button
         type="button"
         onClick={dismissAlarm}
-        className={`w-full rounded-xl border-2 border-red-300 p-4 text-center font-semibold transition-colors duration-100 ${
-          flashRed ? "bg-red-500 text-white" : "bg-white text-red-600"
+        className={`w-full rounded-xl border-2 border-red-700 p-4 text-center font-semibold transition-colors duration-100 ${
+          flashRed ? "bg-red-500 text-white" : "bg-gray-800 text-red-300"
         }`}
       >
         Timer ended — tap to stop alarm
@@ -90,15 +90,15 @@ export default function StepTimer({ defaultMinutes, onTimerEnd, children }) {
   }
 
   return (
-    <div className="rounded-xl border-2 border-amber-200 bg-amber-50/80 p-4 space-y-3">
+    <div className="rounded-xl border-2 border-amber-700/50 bg-amber-900/20 p-4 space-y-3">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-2">
-          <span className="text-3xl font-mono font-semibold tabular-nums text-stone-800">
+          <span className="text-3xl font-mono font-semibold tabular-nums text-white">
             {String(displayM).padStart(2, "0")}:
             {String(displayS).padStart(2, "0")}
           </span>
           {!ended && (
-            <span className="text-sm text-stone-500">
+            <span className="text-sm text-gray-400">
               {running ? "running" : "paused"}
             </span>
           )}
@@ -108,7 +108,7 @@ export default function StepTimer({ defaultMinutes, onTimerEnd, children }) {
             <button
               type="button"
               onClick={() => setRunning(!running)}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
             >
               {running ? (
                 <PauseIcon className="h-4 w-4 shrink-0" />
@@ -122,14 +122,14 @@ export default function StepTimer({ defaultMinutes, onTimerEnd, children }) {
       </div>
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-2 text-sm">
-          <label className="text-stone-600">Duration (min):</label>
+          <label className="text-gray-300">Duration (min):</label>
           <input
             type="number"
             min={0}
             max={999}
             value={minutes}
             onChange={(e) => applyMinutes(parseInt(e.target.value, 10) || 0)}
-            className="w-20 rounded border border-stone-200 px-2 py-1 text-stone-800"
+            className="w-20 rounded border border-gray-700 px-2 py-1 text-white"
             disabled={running}
           />
         </div>

@@ -3,8 +3,8 @@ import { formatStepDuration, mealPayload } from "./cookSession";
 
 export const EMPTY_FINISH_FORM = { session_notes: "", rating: "", modifications: "" };
 const FIELD =
-  "w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2 text-stone-200 placeholder-stone-500 focus:border-amber-500 focus:outline-none";
-const LABEL = "block text-sm font-medium text-stone-300 mb-1";
+  "w-full rounded-lg border border-gray-600 bg-gray-900 px-3 py-2 text-gray-200 placeholder-gray-500 focus:border-indigo-500 focus:outline-none";
+const LABEL = "block text-sm font-medium text-gray-300 mb-1";
 
 /**
  * Shown after the last step: time per step, notes, rating and changes. Saves
@@ -47,7 +47,7 @@ export default function FinishMealDialog({
       aria-labelledby="finish-dialog-title"
     >
       <div
-        className="rounded-xl bg-stone-800 border border-stone-600 p-6 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto"
+        className="rounded-xl bg-gray-800 border border-gray-600 p-6 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="finish-dialog-title" className="text-lg font-semibold text-white mb-4">
@@ -55,8 +55,8 @@ export default function FinishMealDialog({
         </h2>
         <div className="space-y-4 mb-6">
           <div>
-            <span className="text-sm font-medium text-stone-300 block mb-1">Time per step</span>
-            <div className="text-sm text-stone-400 space-y-0.5">
+            <span className="text-sm font-medium text-gray-300 block mb-1">Time per step</span>
+            <div className="text-sm text-gray-500 space-y-0.5">
               {timings.step_durations_seconds.map((sec, i) => (
                 <div key={i}>
                   Step {i + 1}: {formatStepDuration(sec)}
@@ -103,7 +103,7 @@ export default function FinishMealDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-stone-500 px-4 py-2 text-sm font-medium text-stone-200 hover:bg-stone-700"
+            className="rounded-lg border border-gray-500 px-4 py-2 text-sm font-medium text-gray-200 hover:bg-gray-700"
           >
             Cancel
           </button>
@@ -111,7 +111,7 @@ export default function FinishMealDialog({
             type="button"
             disabled={saving}
             onClick={save}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? "Saving…" : "Save meal"}
           </button>

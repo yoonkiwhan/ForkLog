@@ -32,12 +32,12 @@ export default function RecipeEditor({ initialData, onSubmit, submitLabel = "Sav
         <button
           type="submit"
           disabled={loading}
-          className="rounded-xl bg-amber-500 text-white font-medium py-2.5 px-5 hover:bg-amber-600 disabled:opacity-50"
+          className="rounded-xl bg-indigo-600 text-white font-medium py-2.5 px-5 hover:bg-indigo-500 disabled:opacity-50"
         >
           {loading ? "Saving…" : submitLabel}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-xl border border-stone-200 px-5 py-2.5 font-medium text-stone-600 hover:bg-stone-50">
+          <button type="button" onClick={onCancel} className="rounded-xl border border-gray-700 px-5 py-2.5 font-medium text-gray-300 hover:bg-gray-700">
             Cancel
           </button>
         )}
