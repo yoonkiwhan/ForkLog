@@ -251,7 +251,7 @@ class MyMealDetail(generics.RetrieveUpdateDestroyAPIView):
 @permission_classes([AllowAny])
 def ai_guide(request):
     """
-    Send user message and optional context; return Claude's cooking guidance.
+    Send user message and optional context; return the local model's cooking guidance.
     Body: { "message": "...", "recipe_version": id?, "current_step_index": int?, "log_entries": [...] }
     """
     message = request.data.get('message', '').strip()
@@ -280,7 +280,7 @@ def ai_guide(request):
 @permission_classes([AllowAny])
 def ai_import(request):
     """
-    Import a recipe using Claude.
+    Import a recipe using the local model.
 
     **Webpage import:**
     Body: { "url": "https://...", "content": optional (if omitted, backend fetches and preprocesses the URL), "language": "en"|"ko"|"ja"|... }
