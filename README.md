@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Frontend runs at **http://localhost:5174** (port 5173 is left for Taurus Holdings). The dev server proxies `/api` to the backend.
+Frontend runs at **http://localhost:5174** (port 5173 is left for Taurus Holdings), listening on this Mac only. The dev server proxies `/api` to the backend. Other devices open it over Tailscale Serve: run `tailscale serve --bg --https=5174 http://127.0.0.1:5174` once, then use `https://<mac>.<tailnet>.ts.net:5174`.
 
 ### 3. Sign in through Taurus Holdings
 
@@ -52,8 +52,8 @@ Taurus Holdings opens ForkLog with your session token, and the backend checks th
 and lets in only the admin role.
 
 - Set `TAURUS_GATEWAY_URL` in `backend/.env` if the gateway isn't at `http://localhost:8080`.
-- Opening **http://localhost:5174** directly sends you to Taurus Holdings to sign in (port 5173 of the same host,
-  or `VITE_TAURUS_URL` in `frontend/.env`).
+- Opening **http://localhost:5174** directly sends you to Taurus Holdings to sign in (port 5173 of the same host, `/ctl/ui` on the
+  Mac's https address over Tailscale, or `VITE_TAURUS_URL` in `frontend/.env`).
 - Everything belongs to one local user: the one named by `FORKLOG_USERNAME` in `backend/.env`, or the only user
   in the database, created on first sign-in if there is none. If you kept an old database with several users, set
   `FORKLOG_USERNAME` to the one that owns your recipes.

@@ -1,12 +1,13 @@
 // Sign-in comes from Taurus Holdings. Its workspace sends you here with its token
 // in the address's #fragment (never sent to a server); we keep it in localStorage.
 
+import { taurusUrlFor } from "./taurusUrl.js";
+
 const APP_KEY = "forklog";
 const TOKEN_KEY = "taurus_app_token";
-const { protocol, hostname } = window.location;
 
-// Where Taurus Holdings runs. Override with VITE_TAURUS_URL (for example your Tailscale address).
-export const TAURUS_URL = (import.meta.env.VITE_TAURUS_URL || `${protocol}//${hostname}:5173`).replace(/\/+$/, "");
+// Where Taurus Holdings runs: see taurusUrl.js.
+export const TAURUS_URL = taurusUrlFor(window.location, import.meta.env);
 
 // Read a token handed over in the address, then remove it from the address bar and history.
 export function takeTokenFromUrl() {
