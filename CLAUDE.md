@@ -44,7 +44,7 @@ cd frontend && npm install && npm run dev   # frontend on 5174
 
 ## Known rough spots
 
-`RecipeDetail.jsx` (about 500 lines) and `RecipeEditor.jsx` (about 430) mix fetching, state and drawing; split them the way `CookMode.jsx` is split. `services.py` mixes prompts, parsing and database writes. When you touch one of these, pull pure logic into small functions with tests rather than adding to the large file.
+`services.py` mixes prompts, parsing and database writes. When you touch one of these, pull pure logic into small functions with tests rather than adding to the large file.
 
 ## Look
 
