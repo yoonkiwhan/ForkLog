@@ -16,7 +16,7 @@ a local Ollama model does recipe import, the cooking guide and voice commands.
 | `backend/recipes/taurus_auth.py` | Sign-in check and the one local user. |
 | `backend/recipes/*_prompts.py` | Prompts for the model. |
 | `schemas/recipe.json` | The recipe shape the model is asked to return. |
-| `frontend/` | React + Vite on port 5174. Pages in `src/pages/`, all API calls in `src/api.js`, shared icons in `src/components/icons.jsx`. Cook mode's pieces are in `src/cook/`. |
+| `frontend/` | React + Vite on port 5174. Pages in `src/pages/`, all API calls in `src/api.js`, shared icons in `src/components/icons.jsx`. Cook mode's pieces are in `src/cook/`; the recipe page's and the recipe editor's are in `src/recipe/`. |
 
 ## Commands
 
