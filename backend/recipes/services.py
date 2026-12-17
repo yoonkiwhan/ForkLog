@@ -10,7 +10,6 @@ from pathlib import Path
 from urllib.parse import urlparse, urlunparse
 
 from django.conf import settings
-from docling.document_converter import DocumentConverter
 
 from .llm import chat
 from .models import RecipeVersion, ParsedRecipeCache
@@ -178,6 +177,9 @@ def _fetch_and_preprocess_url(url: str):
     Returns (content_str, error_str). error_str is None on success.
     """
     try:
+        # Imported here: docling is large and slow to load, and only URL imports need it.
+        from docling.document_converter import DocumentConverter
+
         converter = DocumentConverter()
         result = converter.convert(source=url, )
         content = result.document.export_to_markdown()

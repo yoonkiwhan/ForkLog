@@ -2,6 +2,15 @@
 
 Recipe logging and version control with a local AI model (Ollama) for cooking guidance, recipe import, and voice-style modifications.
 
+## Automated tests
+
+```bash
+cd backend
+python manage.py test recipes
+```
+
+They cover the Taurus sign-in, the Ollama client, the version helpers and the recipe API, and need no gateway, Ollama or network. `CLAUDE.md` has the conventions for changes.
+
 ## Quick start – testing the application
 
 ### 1. Backend (Django)
