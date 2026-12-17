@@ -1,87 +1,43 @@
+import { createContext, useContext, useState, useEffect } from "react";
+import { api } from "../api";
 import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
-import { api, getToken } from "../api";
+  takeTokenFromUrl,
+  storedToken,
+  goToSignIn,
+  goToWorkspace,
+} from "../taurusSession";
 
 const AuthContext = createContext(null);
 
-const TOKEN_KEY = "forklog_token";
-
+// Signed in through Taurus Holdings. status is "loading", "ok", "admin_only" or "error".
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  const setToken = useCallback((token) => {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  }, []);
-
-  const loadUser = useCallback(async () => {
-    if (!getToken()) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
-    try {
-      const me = await api.auth.me();
-      setUser(me);
-    } catch {
-      setToken(null);
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [setToken]);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
-    loadUser();
-  }, [loadUser]);
-
-  const login = useCallback(
-    async (username, password) => {
-      const data = await api.auth.login(username, password);
-      setToken(data.token);
-      await loadUser();
-      return data;
-    },
-    [setToken, loadUser]
-  );
-
-  const register = useCallback(
-    async (username, password) => {
-      const data = await api.auth.register(username, password);
-      setToken(data.token);
-      setUser(data.user);
-      return data;
-    },
-    [setToken]
-  );
-
-  const loginWithToken = useCallback(
-    (token) => {
-      setToken(token);
-      loadUser();
-    },
-    [setToken, loadUser]
-  );
-
-  const logout = useCallback(() => {
-    setToken(null);
-    setUser(null);
-  }, [setToken]);
+    if (!(takeTokenFromUrl() || storedToken())) {
+      goToSignIn();
+      return;
+    }
+    api.auth
+      .me()
+      .then((me) => {
+        setUser(me);
+        setStatus("ok");
+      })
+      .catch((err) => {
+        // A 401 has already sent the browser to Taurus Holdings to sign in.
+        if (err.status === 401) return;
+        setStatus(err.status === 403 ? "admin_only" : "error");
+      });
+  }, []);
 
   const value = {
     user,
-    loading,
-    isAuthenticated: !!user,
-    login,
-    register,
-    loginWithToken,
-    logout,
+    status,
+    loading: status === "loading",
+    isAuthenticated: status === "ok",
+    backToTaurus: goToWorkspace,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,17 +1,11 @@
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
 export default function Layout() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, backToTaurus } = useAuth();
   const isActive = (path) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -60,10 +54,10 @@ export default function Layout() {
             )}
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={backToTaurus}
               className="text-sm font-medium text-stone-500 hover:text-stone-700"
             >
-              Log out
+              Taurus Holdings
             </button>
           </nav>
         </div>

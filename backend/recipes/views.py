@@ -5,7 +5,7 @@ API views for recipes, versions, and meals.
 from django.db import models
 from rest_framework import status, generics
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .models import Recipe, RecipeVersion, Meal
@@ -248,7 +248,7 @@ class MyMealDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def ai_guide(request):
     """
     Send user message and optional context; return the local model's cooking guidance.
@@ -277,7 +277,7 @@ def ai_guide(request):
 
 
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def ai_import(request):
     """
     Import a recipe using the local model.
@@ -312,7 +312,7 @@ def ai_import(request):
 
 
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def ai_voice_command(request):
     """
     Process a voice command to modify a recipe (transcription already done, e.g. via Whisper).
@@ -388,60 +388,3 @@ def current_user(request):
         'id': user.pk,
         'username': user.username,
     })
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
-def register(request):
-    """
-    Register a new user. Body: { "username": "...", "password": "..." }
-    Returns { "user": { "id", "username" }, "token": "..." }.
-    """
-    from django.contrib.auth.models import User
-    from rest_framework.authtoken.models import Token
-
-    username = (request.data.get('username') or '').strip()
-    password = request.data.get('password')
-    if not username or not password:
-        return Response(
-            {'error': 'username and password are required'},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-    if User.objects.filter(username=username).exists():
-        return Response(
-            {'error': 'A user with that username already exists.'},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-    user = User.objects.create_user(username=username, password=password)
-    token, _ = Token.objects.get_or_create(user=user)
-    return Response({
-        'user': {'id': user.pk, 'username': user.username},
-        'token': token.key,
-    }, status=status.HTTP_201_CREATED)
-
-
-# ---------- Google OAuth (django-allauth) ----------
-
-
-def google_oauth_start(request):
-    """Redirect to Google OAuth. Frontend sends users here (e.g. GET /api/auth/google/)."""
-    from django.shortcuts import redirect
-    next_url = request.GET.get('next') or '/api/auth/google/complete/'
-    return redirect(f'/accounts/google/login/?next={next_url}')
-
-
-def google_oauth_complete(request):
-    """
-    Called after Google OAuth login (LOGIN_REDIRECT_URL). User has session.
-    Issue or fetch DRF Token and redirect to frontend with token in query.
-    """
-    from django.conf import settings
-    from django.shortcuts import redirect
-    from rest_framework.authtoken.models import Token
-
-    if not request.user.is_authenticated:
-        frontend_url = getattr(settings, 'FRONTEND_AUTH_CALLBACK_URL', 'http://localhost:5173/auth/callback')
-        return redirect(f'{frontend_url}?error=not_authenticated')
-    token, _ = Token.objects.get_or_create(user=request.user)
-    frontend_url = getattr(settings, 'FRONTEND_AUTH_CALLBACK_URL', 'http://localhost:5173/auth/callback')
-    return redirect(f'{frontend_url}?token={token.key}')
