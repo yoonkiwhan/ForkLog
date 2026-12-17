@@ -1,40 +1,38 @@
 /**
  * API client for ForkLog backend. Uses Vite proxy: /api -> Django.
- * Sends Authorization: Token <token> when getToken() returns a value.
+ * Sends the Taurus Holdings token as "Authorization: Bearer <token>".
  */
+import { storedToken, goToSignIn } from "./taurusSession";
 
 const BASE = "/api";
 
-function getToken() {
-  return localStorage.getItem("forklog_token");
+// Thrown for a non-OK response; status lets callers tell "not the admin" (403) from other errors.
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
 }
 
 async function request(path, options = {}) {
   const url = path.startsWith("http") ? path : `${BASE}${path}`;
-  const token = getToken();
+  const token = storedToken();
   const headers = {
     "Content-Type": "application/json",
     ...options.headers,
   };
-  if (token) headers["Authorization"] = `Token ${token}`;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   const res = await fetch(url, { ...options, headers });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || data.detail || res.statusText);
+  // Expired or missing sign-in: go back to Taurus Holdings, which returns here with a new token.
+  if (res.status === 401) goToSignIn();
+  if (!res.ok)
+    throw new ApiError(data.error || data.detail || res.statusText, res.status);
   return data;
 }
 
 export const api = {
   auth: {
-    login: (username, password) =>
-      request("/auth/login/", {
-        method: "POST",
-        body: JSON.stringify({ username, password }),
-      }),
-    register: (username, password) =>
-      request("/auth/register/", {
-        method: "POST",
-        body: JSON.stringify({ username, password }),
-      }),
     me: () => request("/auth/me/"),
   },
   recipes: {
@@ -97,4 +95,3 @@ export const api = {
   },
 };
 
-export { getToken };

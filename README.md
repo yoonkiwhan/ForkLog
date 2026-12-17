@@ -14,12 +14,12 @@ python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py runserver
+python manage.py runserver 8010
 ```
 
 **Important:** Use the **venv’s** `pip` (e.g. `./.venv/bin/pip install -r requirements.txt`) so packages are installed for the same Python that runs the app. If the IDE reports “could not resolve” for imports (e.g. `docling`), select the interpreter **backend/.venv/bin/python** (Command Palette → “Python: Select Interpreter”) so the type checker uses this environment.
 
-Backend runs at **http://127.0.0.1:8000**. Leave this terminal open.
+Backend runs at **http://127.0.0.1:8010** (port 8000 is left for CallLogger). Leave this terminal open.
 
 ### 2. Frontend (React + Vite)
 
@@ -31,45 +31,36 @@ npm install
 npm run dev
 ```
 
-Frontend runs at **http://localhost:5173**. The dev server proxies `/api` to the backend.
+Frontend runs at **http://localhost:5174** (port 5173 is left for Taurus Holdings). The dev server proxies `/api` to the backend.
 
-### 3. Create a user and log in
+### 3. Sign in through Taurus Holdings
 
-- Open **http://localhost:5173** in your browser.
-- You’ll be redirected to **Log in**. Click **Sign up** to create an account.
-- Enter a username and password (e.g. `testuser` / `testpass123`) and submit.
-- You’ll be logged in and sent to **My recipes**.
+ForkLog has no login of its own. Sign in to the Taurus Holdings workspace as the admin, then open ForkLog from it.
+Taurus Holdings opens ForkLog with your session token, and the backend checks that token with the taurus-gateway
+and lets in only the admin role.
+
+- Set `TAURUS_GATEWAY_URL` in `backend/.env` if the gateway isn't at `http://localhost:8080`.
+- Opening **http://localhost:5174** directly sends you to Taurus Holdings to sign in (port 5173 of the same host,
+  or `VITE_TAURUS_URL` in `frontend/.env`).
+- Everything belongs to one local user: the one named by `FORKLOG_USERNAME` in `backend/.env`, or the only user
+  in the database, created on first sign-in if there is none. If you kept an old database with several users, set
+  `FORKLOG_USERNAME` to the one that owns your recipes.
+- If the frontend is served from another address than `localhost:5174`, add it to `CORS_EXTRA_ORIGINS`.
 
 ### 4. Test the main flows
 
 - **My recipes** – Empty at first. Use **Create recipe** or **Import from webpage**.
 - **Create recipe** – Enter a name (e.g. “Pasta”), submit. You’re taken to the recipe; add ingredients/steps there or create a new version.
-- **Import from webpage** – Paste recipe text or a URL and click **Import with AI** (requires Ollama running with a model pulled, see step 7).
+- **Import from webpage** – Paste recipe text or a URL and click **Import with AI** (requires Ollama running with a model pulled, see step 6).
 - **Recipe detail** – Open a recipe, switch versions if there are several, use **Start cooking (with AI)** for cook mode.
-- **Log out** – Use **Log out** in the header; you’re sent back to the login page.
+- **Taurus Holdings** – The header link takes you back to the Taurus Holdings workspace.
 
-### 5. Optional: API token auth
+### 5. Calling the API by hand
 
-Recipes require authentication. The frontend stores a token in `localStorage` and sends `Authorization: Token <token>`.
+Send your Taurus Holdings session token (from the workspace's sign-in) as a Bearer token:
+`curl http://127.0.0.1:8010/api/recipes/ -H "Authorization: Bearer YOUR_TAURUS_TOKEN"`
 
-To call the API manually (e.g. with curl):
-
-1. Get a token:  
-   `curl -X POST http://127.0.0.1:8000/api/auth/login/ -H "Content-Type: application/json" -d '{"username":"testuser","password":"testpass123"}'`
-2. Use the returned `token` in subsequent requests:  
-   `curl http://127.0.0.1:8000/api/recipes/ -H "Authorization: Token YOUR_TOKEN"`
-
-### 6. Optional: Google sign-in
-
-1. In **Google Cloud Console**, create an OAuth 2.0 Client ID (Web application).
-2. Set **Authorized redirect URI** to:  
-   `http://localhost:8000/accounts/google/login/callback/`
-3. In `backend`, create a `.env` (or export) with:
-   - `GOOGLE_OAUTH_CLIENT_ID=...`
-   - `GOOGLE_OAUTH_CLIENT_SECRET=...`
-4. Restart the backend. On the login page, use **Log in with Google**.
-
-### 7. Optional: AI features (local model via Ollama)
+### 6. Optional: AI features (local model via Ollama)
 
 Recipe import, cook-mode guidance and voice commands run on a local model through [Ollama](https://ollama.com).
 
@@ -89,21 +80,21 @@ If Ollama isn't running, import and the AI guide return a "Could not reach Ollam
 
 ## Project layout
 
-- **backend/** – Django + DRF, recipe/version/session models, AI (import, guide, voice command), auth (token + Google via django-allauth).
-- **frontend/** – React, Tailwind, Vite; login/register, recipe list/detail, cook mode, import.
+- **backend/** – Django + DRF, recipe/version/session models, AI (import, guide, voice command), sign-in through the Taurus gateway (`recipes/taurus_auth.py`).
+- **frontend/** – React, Tailwind, Vite; recipe list/detail, cook mode, import.
 - **schemas/** – `recipe.json` schema for recipe structure.
 
 ## Commands reference
 
 | Command                            | Where    | Purpose                         |
 | ---------------------------------- | -------- | ------------------------------- |
-| `python manage.py runserver`       | backend  | Run Django (port 8000)          |
-| `npm run dev`                      | frontend | Run Vite dev server (port 5173) |
+| `python manage.py runserver 8010`  | backend  | Run Django (port 8010)          |
+| `npm run dev`                      | frontend | Run Vite dev server (port 5174) |
 | `npm run build`                    | frontend | Production build                |
 | `python manage.py migrate`         | backend  | Apply migrations                |
 | `python manage.py createsuperuser` | backend  | Django admin user               |
 
-Django admin: **http://127.0.0.1:8000/admin/** (use a superuser created with `createsuperuser`).
+Django admin: **http://127.0.0.1:8010/admin/** (use a superuser created with `createsuperuser`).
 
 ---
 

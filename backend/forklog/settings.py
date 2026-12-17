@@ -24,22 +24,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'django.contrib.sites',
     'rest_framework',
-    'rest_framework.authtoken',
     'corsheaders',
-    'allauth',
-    'allauth.account',
-    'allauth.socialaccount',
-    'allauth.socialaccount.providers.google',
     'recipes',
-]
-
-SITE_ID = 1
-
-AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
 MIDDLEWARE = [
@@ -49,7 +36,6 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -97,12 +83,12 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# CORS: allow frontend dev server
+# CORS: the Vite dev server proxies /api, so this only matters when the frontend
+# is served from another address. Add extra origins, comma-separated, in CORS_EXTRA_ORIGINS.
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-]
-CORS_ALLOW_CREDENTIALS = True
+    'http://localhost:5174',
+    'http://127.0.0.1:5174',
+] + [o.strip() for o in os.environ.get('CORS_EXTRA_ORIGINS', '').split(',') if o.strip()]
 
 # REST Framework
 REST_FRAMEWORK = {
@@ -110,42 +96,22 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.TokenAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
+        'recipes.taurus_auth.TaurusGatewayAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+# Sign-in: ForkLog has no login of its own. Each request's Taurus Holdings token is
+# checked with the taurus-gateway, and only the admin role gets in.
+TAURUS_GATEWAY_URL = os.environ.get('TAURUS_GATEWAY_URL', 'http://localhost:8080')
+# The Django user that owns your recipes. Leave empty when the database has one user
+# (on an empty database, one is created on first sign-in).
+FORKLOG_USERNAME = os.environ.get('FORKLOG_USERNAME', '').strip()
 
 # Local model via Ollama (optional; the app works without it for basic CRUD)
 OLLAMA_BASE_URL = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11434')
 OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen2.5:7b')
 OLLAMA_NUM_CTX = int(os.environ.get('OLLAMA_NUM_CTX', '32768'))
 OLLAMA_TIMEOUT = float(os.environ.get('OLLAMA_TIMEOUT', '300'))
-
-# django-allauth: minimal account settings (we use token auth for API)
-ACCOUNT_EMAIL_VERIFICATION = 'optional'
-SOCIALACCOUNT_AUTO_SIGNUP = True
-SOCIALACCOUNT_EMAIL_REQUIRED = False
-# After Google login, redirect to our completion view to issue API token
-LOGIN_REDIRECT_URL = '/api/auth/google/complete/'
-
-# Google OAuth: set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in env.
-# Or add a Social Application (Google) in Django admin under Social Applications.
-_google_client_id = os.environ.get('GOOGLE_OAUTH_CLIENT_ID', '')
-_google_secret = os.environ.get('GOOGLE_OAUTH_CLIENT_SECRET', '')
-SOCIALACCOUNT_PROVIDERS = {
-    'google': {
-        'SCOPE': ['profile', 'email'],
-        **(
-            {
-                'APPS': [
-                    {'client_id': _google_client_id, 'secret': _google_secret},
-                ],
-            }
-            if _google_client_id and _google_secret
-            else {}
-        ),
-    },
-}
-
-# Frontend URL for redirect after Google sign-in (where to send user with token)
-FRONTEND_AUTH_CALLBACK_URL = os.environ.get('FRONTEND_AUTH_CALLBACK_URL', 'http://localhost:5173/auth/callback')
