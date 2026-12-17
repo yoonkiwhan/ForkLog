@@ -76,7 +76,7 @@ export default function ImportRecipe() {
         Import recipe
       </h1>
       <p className="text-stone-500 text-sm mb-6">
-        Paste recipe text or a URL. Claude will parse it; you can review and
+        Paste recipe text or a URL. The AI will parse it; you can review and
         edit the result before creating the recipe.
       </p>
 

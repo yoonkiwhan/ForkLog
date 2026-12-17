@@ -493,7 +493,7 @@ export default function RecipeDetail() {
               Start cooking (with AI)
             </Link>
             <p className="text-xs text-stone-400">
-              Cook mode uses the latest version and Claude to guide you
+              Cook mode uses the latest version and the AI to guide you
               step-by-step.
             </p>
           </div>

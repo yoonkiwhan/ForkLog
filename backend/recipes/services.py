@@ -1,5 +1,5 @@
 """
-AI services: Claude for cooking guidance and recipe import.
+AI services: a local model (via Ollama) for cooking guidance, recipe import and voice commands.
 Uses schemas/recipe.json and import_prompts for webpage import.
 """
 
@@ -12,6 +12,7 @@ from urllib.parse import urlparse, urlunparse
 from django.conf import settings
 from docling.document_converter import DocumentConverter
 
+from .llm import chat
 from .models import RecipeVersion, ParsedRecipeCache
 from .import_prompts import (
     get_recipe_import_system_prompt,
@@ -19,17 +20,6 @@ from .import_prompts import (
     KOREAN_RECIPE_INSTRUCTIONS,
 )
 from .voice_prompts import VOICE_COMMAND_SYSTEM_PROMPT, get_voice_command_user_prompt
-
-
-def _get_client():
-    """Lazy Anthropic client; returns None if no API key."""
-    if not getattr(settings, 'ANTHROPIC_API_KEY', None):
-        return None
-    try:
-        from anthropic import Anthropic
-        return Anthropic()
-    except Exception:
-        return None
 
 
 def _load_recipe_schema():
@@ -46,7 +36,7 @@ def _load_recipe_schema():
 
 
 def _normalize_import_result(data):
-    """Normalize Claude recipe JSON to API shape: name, metadata, title, ingredients, steps, equipment, notes, nutrition, tags."""
+    """Normalize model recipe JSON to API shape: name, metadata, title, ingredients, steps, equipment, notes, nutrition, tags."""
     name = data.get('name') or (data.get('metadata') or {}).get('title') or 'Imported Recipe'
     metadata = data.get('metadata') or {}
     if not metadata.get('title'):
@@ -101,13 +91,9 @@ def _step_text(step, index):
 
 def ai_guide_message(message, recipe_version=None, current_step_index=0, log_entries=None):
     """
-    Get Claude's reply for cooking guidance.
+    Get the local model's reply for cooking guidance.
     Returns (reply_text, error_string). error_string is None on success.
     """
-    client = _get_client()
-    if not client:
-        return None, 'ANTHROPIC_API_KEY not set. Add it to .env to enable AI guidance.'
-
     log_entries = log_entries or []
     system = (
         'You are a friendly cooking assistant for ForkLog, an app that helps people '
@@ -144,13 +130,11 @@ def ai_guide_message(message, recipe_version=None, current_step_index=0, log_ent
     parts.append({'type': 'text', 'text': f'User: {message}\n\nAssistant:'})
 
     try:
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
-            max_tokens=1024,
+        reply = chat(
+            [{'role': 'user', 'content': parts}],
             system=system,
-            messages=[{'role': 'user', 'content': parts}],
+            max_tokens=1024,
         )
-        reply = response.content[0].text if response.content else ''
         return reply.strip(), None
     except Exception as e:
         return None, str(e)
@@ -179,7 +163,7 @@ def _normalize_url_for_cache(url: str) -> str:
 
 
 def _parse_recipe_response_text(text: str):
-    """Strip markdown/code fences and parse JSON from Claude response."""
+    """Strip markdown/code fences and parse JSON from the model response."""
     text = re.sub(r'^```(?:json)?\s*', '', text.strip())
     text = re.sub(r'\s*```\s*$', '', text)
     return json.loads(text)
@@ -228,9 +212,8 @@ def ai_import_recipe_from_webpage(url: str, content: str, language: str = 'en'):
             return None, 'URL returned no content to parse.'
 
 
-    client = _get_client()
-    if not client:
-        return None, 'ANTHROPIC_API_KEY not set. Add it to .env to enable recipe import.'
+    # Truncate content before building the prompt so it fits the model's context
+    content = content[:50000] if len(content) > 50000 else content
 
     schema_json = _load_recipe_schema()
     system_prompt = get_recipe_import_system_prompt(schema_json)
@@ -238,17 +221,13 @@ def ai_import_recipe_from_webpage(url: str, content: str, language: str = 'en'):
     if language and language.lower() == 'ko':
         user_prompt += KOREAN_RECIPE_INSTRUCTIONS
 
-    # Truncate content to avoid token limits
-    content = content[:50000] if len(content) > 50000 else content
-
     try:
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
-            max_tokens=4096,
+        text = chat(
+            [{'role': 'user', 'content': user_prompt}],
             system=system_prompt,
-            messages=[{'role': 'user', 'content': user_prompt}],
+            max_tokens=4096,
+            json_output=True,
         )
-        text = response.content[0].text if response.content else ''
         data = _parse_recipe_response_text(text)
         # Ensure source is set for webpage
         metadata = data.get('metadata') or {}
@@ -279,14 +258,10 @@ def ai_import_recipe_from_webpage(url: str, content: str, language: str = 'en'):
 
 def ai_import_recipe(source):
     """
-    Parse recipe from plain text or URL using Claude (legacy / paste flow).
+    Parse recipe from plain text or URL using the local model (legacy / paste flow).
     Returns (structured_dict, error_string) matching schemas/recipe.json where possible.
     For webpage-specific extraction with language and schema prompts, use ai_import_recipe_from_webpage.
     """
-    client = _get_client()
-    if not client:
-        return None, 'ANTHROPIC_API_KEY not set. Add it to .env to enable recipe import.'
-
     prompt = f'''Parse the following recipe into structured JSON. The source may be raw recipe text or a URL (if URL, treat the content as already fetched).
 
 Source:
@@ -305,12 +280,11 @@ Also include a top-level "name" (short name for the recipe). Use empty string or
 '''
 
     try:
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
+        text = chat(
+            [{'role': 'user', 'content': prompt}],
             max_tokens=2048,
-            messages=[{'role': 'user', 'content': prompt}],
+            json_output=True,
         )
-        text = response.content[0].text if response.content else ''
         data = _parse_recipe_response_text(text)
         return _normalize_import_result(data), None
     except json.JSONDecodeError as e:
@@ -355,14 +329,10 @@ def recipe_version_to_recipe_json(recipe_version):
 
 def process_voice_command(voice_transcription, current_recipe, conversation_history=None):
     """
-    Process a voice command to modify a recipe. Calls Claude with voice prompt templates.
+    Process a voice command to modify a recipe. Calls the local model with voice prompt templates.
     Returns (result_dict, error_string). result_dict has action, intent, updated_recipe (when applicable),
     commit_message, confirmation, questions, version_bump, and optional target/changes/warnings.
     """
-    client = _get_client()
-    if not client:
-        return None, 'ANTHROPIC_API_KEY not set. Add it to .env to enable voice commands.'
-
     schema_json = _load_recipe_schema()
     system_prompt = VOICE_COMMAND_SYSTEM_PROMPT
     if schema_json:
@@ -374,13 +344,12 @@ def process_voice_command(voice_transcription, current_recipe, conversation_hist
     messages.append({'role': 'user', 'content': user_prompt})
 
     try:
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
-            max_tokens=4096,
+        text = chat(
+            messages,
             system=system_prompt,
-            messages=messages,
+            max_tokens=4096,
+            json_output=True,
         )
-        text = response.content[0].text if response.content else ''
         data = _parse_recipe_response_text(text)
         if data.get('updated_recipe') and not data.get('version_bump'):
             data['version_bump'] = determine_version_bump(

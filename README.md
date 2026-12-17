@@ -1,6 +1,6 @@
 # ForkLog
 
-Recipe logging and version control with AI (Claude) for cooking guidance, recipe import, and voice-style modifications.
+Recipe logging and version control with a local AI model (Ollama) for cooking guidance, recipe import, and voice-style modifications.
 
 ## Quick start – testing the application
 
@@ -44,7 +44,7 @@ Frontend runs at **http://localhost:5173**. The dev server proxies `/api` to the
 
 - **My recipes** – Empty at first. Use **Create recipe** or **Import from webpage**.
 - **Create recipe** – Enter a name (e.g. “Pasta”), submit. You’re taken to the recipe; add ingredients/steps there or create a new version.
-- **Import from webpage** – Paste recipe text or a URL and click **Import with AI** (requires `ANTHROPIC_API_KEY` in the backend `.env`).
+- **Import from webpage** – Paste recipe text or a URL and click **Import with AI** (requires Ollama running with a model pulled, see step 7).
 - **Recipe detail** – Open a recipe, switch versions if there are several, use **Start cooking (with AI)** for cook mode.
 - **Log out** – Use **Log out** in the header; you’re sent back to the login page.
 
@@ -69,13 +69,21 @@ To call the API manually (e.g. with curl):
    - `GOOGLE_OAUTH_CLIENT_SECRET=...`
 4. Restart the backend. On the login page, use **Log in with Google**.
 
-### 7. Optional: AI features (Claude)
+### 7. Optional: AI features (local model via Ollama)
 
-For recipe import and cook-mode guidance, set in `backend/.env`:
+Recipe import, cook-mode guidance and voice commands run on a local model through [Ollama](https://ollama.com).
 
-- `ANTHROPIC_API_KEY=your_key`
+1. Install Ollama and start it (`ollama serve`, or open the Ollama app).
+2. Pull a model: `ollama pull qwen2.5:7b`
+3. Optionally set in `backend/.env`:
+   - `OLLAMA_MODEL=qwen2.5:7b` (any model you've pulled)
+   - `OLLAMA_BASE_URL=http://localhost:11434`
+   - `OLLAMA_NUM_CTX=32768` (context window; lower it if the model runs out of memory)
+   - `OLLAMA_TIMEOUT=300` (seconds to wait for a reply)
 
-Without it, import and AI guide will return a “not set” error; the rest of the app works.
+Import and voice commands ask Ollama for JSON output, so test **Import from webpage** first. If a model keeps returning broken recipes, try a larger one (for example `qwen2.5:14b`).
+
+If Ollama isn't running, import and the AI guide return a "Could not reach Ollama" error; the rest of the app works.
 
 ---
 

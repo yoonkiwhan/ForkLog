@@ -115,8 +115,11 @@ REST_FRAMEWORK = {
     ],
 }
 
-# Claude API (optional; app works without it for basic CRUD)
-ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
+# Local model via Ollama (optional; the app works without it for basic CRUD)
+OLLAMA_BASE_URL = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11434')
+OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen2.5:7b')
+OLLAMA_NUM_CTX = int(os.environ.get('OLLAMA_NUM_CTX', '32768'))
+OLLAMA_TIMEOUT = float(os.environ.get('OLLAMA_TIMEOUT', '300'))
 
 # django-allauth: minimal account settings (we use token auth for API)
 ACCOUNT_EMAIL_VERIFICATION = 'optional'
