@@ -16,7 +16,7 @@ a local Ollama model does recipe import, the cooking guide and voice commands.
 | `backend/recipes/taurus_auth.py` | Sign-in check and the one local user. |
 | `backend/recipes/*_prompts.py` | Prompts for the model. |
 | `schemas/recipe.json` | The recipe shape the model is asked to return. |
-| `frontend/` | React + Vite on port 5174. Pages in `src/pages/`, all API calls in `src/api.js`. |
+| `frontend/` | React + Vite on port 5174. Pages in `src/pages/`, all API calls in `src/api.js`, shared icons in `src/components/icons.jsx`. Cook mode's pieces are in `src/cook/`. |
 
 ## Commands
 
@@ -26,6 +26,7 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver 8010
 python manage.py test recipes     # tests; no gateway, Ollama or network needed
+cd frontend && npm test           # frontend tests for the pure .js helpers, with Node's own runner
 
 cd frontend && npm install && npm run dev   # frontend on 5174
 ```
@@ -38,8 +39,9 @@ cd frontend && npm install && npm run dev   # frontend on 5174
 - **API calls in the frontend:** go through `frontend/src/api.js`, which adds the sign-in token. Never write `localhost:8010` into a page.
 - **Heavy imports:** docling is large and slow to load, so it is imported inside the function that uses it. Keep it that way so the server and tests start quickly.
 - **Secrets:** settings live in `backend/.env`. Never commit it or paste its values into code.
-- **Tests:** go in `backend/recipes/tests/`. Use `SimpleTestCase` for code without the database and `TestCase` with `APIClient` for the API. Patch `recipes.taurus_auth.gateway_user` or `requests.get` instead of calling the gateway, and `recipes.llm.requests.post` instead of calling Ollama.
+- **Views:** split a page into a data hook (`useCookSession.js`), pure helpers in a plain `.js` file with a `.test.js` beside it (`cookSession.js`), and small components that only draw. The page wires them together. Pure helpers import with the `.js` extension so Node can run their tests.
+- **Tests:** backend tests go in `backend/recipes/tests/`. Use `SimpleTestCase` for code without the database and `TestCase` with `APIClient` for the API. Patch `recipes.taurus_auth.gateway_user` or `requests.get` instead of calling the gateway, and `recipes.llm.requests.post` instead of calling Ollama.
 
 ## Known rough spots
 
-`frontend/src/pages/CookMode.jsx` is about 980 lines and `RecipeDetail.jsx` about 500; both mix fetching, state and drawing. `services.py` mixes prompts, parsing and database writes. When you touch one of these, pull pure logic into small functions with tests rather than adding to the large file.
+`RecipeDetail.jsx` (about 500 lines) and `RecipeEditor.jsx` (about 430) mix fetching, state and drawing; split them the way `CookMode.jsx` is split. `services.py` mixes prompts, parsing and database writes. When you touch one of these, pull pure logic into small functions with tests rather than adding to the large file.

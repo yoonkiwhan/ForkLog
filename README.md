@@ -7,9 +7,12 @@ Recipe logging and version control with a local AI model (Ollama) for cooking gu
 ```bash
 cd backend
 python manage.py test recipes
+
+cd frontend
+npm test
 ```
 
-They cover the Taurus sign-in, the Ollama client, the version helpers and the recipe API, and need no gateway, Ollama or network. `CLAUDE.md` has the conventions for changes.
+The backend tests cover the Taurus sign-in, the Ollama client, the version helpers and the recipe API, and need no gateway, Ollama or network. The frontend tests cover cook mode's helpers and need nothing installed beyond Node. `CLAUDE.md` has the conventions for changes.
 
 ## Quick start – testing the application
 
