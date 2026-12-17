@@ -1,7 +1,7 @@
 // Sign-in comes from Taurus Holdings. Its workspace sends you here with its token
 // in the address's #fragment (never sent to a server); we keep it in localStorage.
 
-import { taurusUrlFor } from "./taurusUrl.js";
+import { signInUrlFor, taurusUrlFor } from "./taurusUrl.js";
 
 const APP_KEY = "forklog";
 const TOKEN_KEY = "taurus_app_token";
@@ -28,7 +28,7 @@ export function clearToken() {
 // Send the browser to Taurus Holdings, which signs you in and sends you back with a token.
 export function goToSignIn() {
   clearToken();
-  window.location.replace(`${TAURUS_URL}/workspace/open/${APP_KEY}`);
+  window.location.replace(signInUrlFor(TAURUS_URL, APP_KEY, window.location));
 }
 
 export function goToWorkspace() {

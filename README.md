@@ -90,6 +90,15 @@ If Ollama isn't running, import and the AI guide return a "Could not reach Ollam
 
 ---
 
+## Running a copy on another Mac (your laptop)
+
+The copy on your laptop signs in through the workspace on the Mac mini, over Tailscale, and keeps its own data. Your real data stays on the Mac mini. The laptop needs Tailscale signed in to the same account as the Mac mini. Below, `<mac>.<tailnet>.ts.net` is the Mac mini's Tailscale address.
+
+1. Install Python 3, Node.js 22 and Tailscale. Ollama is optional, for the AI features.
+2. Clone this repo. Set up the backend as in step 1 above, then `cp backend/.env.example backend/.env` and set `TAURUS_GATEWAY_URL=https://<mac>.<tailnet>.ts.net`.
+3. `cd frontend && npm install`, then `cp .env.example .env` and set `VITE_TAURUS_URL=https://<mac>.<tailnet>.ts.net/ctl/ui`.
+4. Run the backend and the frontend as above, then open `http://localhost:5174`. It sends you to the workspace on the Mac mini to sign in and back. The laptop's recipes live in its own `backend/db.sqlite3`.
+
 ## Project layout
 
 - **backend/** – Django + DRF, recipe/version/session models, AI (import, guide, voice command), sign-in through the Taurus gateway (`recipes/taurus_auth.py`).
