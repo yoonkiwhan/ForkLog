@@ -32,15 +32,15 @@ export default function CookMode() {
 
   if (cook.loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900">
-        <div className="animate-pulse text-stone-200">Loading cook mode…</div>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900">
+        <div className="animate-pulse text-gray-200">Loading cook mode…</div>
       </div>
     );
   }
   if (cook.error || !cook.recipe) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3">
+        <div className="rounded-lg bg-red-900/30 border border-red-800 text-red-200 px-4 py-3">
           {cook.error || "Recipe not found"}
         </div>
       </div>
@@ -49,7 +49,7 @@ export default function CookMode() {
   if (!version) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3">
+        <div className="rounded-lg bg-amber-900/20 border border-amber-700/50 text-amber-200 px-4 py-3">
           No version to cook. Add a version first.
         </div>
       </div>
@@ -63,7 +63,7 @@ export default function CookMode() {
   const showStep = position.isStepSlide && currentStep;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-stone-900">
+    <div className="fixed inset-0 z-50 flex flex-col bg-gray-900">
       <div className="absolute top-4 right-4 z-10">
         <button
           type="button"
@@ -119,12 +119,12 @@ export default function CookMode() {
 
       {showStep && !timerHidden && (
         <div className="shrink-0 px-6 pb-4">
-          <div className="max-w-6xl mx-auto rounded-xl border-2 border-amber-200/80 bg-amber-50/10 p-4">
+          <div className="max-w-6xl mx-auto rounded-xl border-2 border-amber-700/50 bg-amber-50/10 p-4">
             <StepTimer key={`timer-${position.stepIndex}`} defaultMinutes={stepTimerMinutes(currentStep)}>
               <button
                 type="button"
                 onClick={() => setTimerHidden(true)}
-                className="inline-flex items-center gap-2 rounded-lg border border-stone-400 px-3 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100"
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-500 px-3 py-1.5 text-sm font-medium text-gray-300 hover:bg-gray-700"
               >
                 <EyeSlashIcon className="h-4 w-4 shrink-0" />
                 Hide
@@ -140,7 +140,7 @@ export default function CookMode() {
             <button
               type="button"
               onClick={() => setTimerHidden(false)}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-amber-600"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-indigo-500"
             >
               <ClockIcon className="h-4 w-4 shrink-0" />
               Show Timer
@@ -154,15 +154,15 @@ export default function CookMode() {
           type="button"
           onClick={cook.previous}
           disabled={slideIndex === 0}
-          className="inline-flex items-center gap-2 rounded-lg border border-stone-500 px-4 py-2 text-sm font-medium text-stone-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-stone-700"
+          className="inline-flex items-center gap-2 rounded-lg border border-gray-500 px-4 py-2 text-sm font-medium text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700"
         >
           <ChevronLeftIcon className="h-4 w-4 shrink-0" /> Previous
         </button>
-        <span className="text-sm text-stone-300">{position.title}</span>
+        <span className="text-sm text-gray-300">{position.title}</span>
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600"
+          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
         >
           {position.nextLabel} <ChevronRightIcon className="h-4 w-4 shrink-0" />
         </button>

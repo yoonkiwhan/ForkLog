@@ -30,14 +30,14 @@ export default function MyMeals() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="animate-pulse text-stone-400">Loading meals…</div>
+        <div className="animate-pulse text-gray-500">Loading meals…</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3">
+      <div className="rounded-lg bg-red-900/30 border border-red-800 text-red-200 px-4 py-3">
         {error}
       </div>
     );
@@ -46,13 +46,13 @@ export default function MyMeals() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4 mb-6">
-        <h1 className="font-display font-semibold text-2xl text-stone-800">
+        <h1 className="font-display font-semibold text-2xl text-white">
           My meals
         </h1>
       </div>
 
       {meals.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/50 p-8 text-center text-stone-500">
+        <div className="rounded-2xl border border-dashed border-gray-600 bg-gray-800/50 p-8 text-center text-gray-400">
           No meals yet.
         </div>
       ) : (
@@ -68,27 +68,27 @@ export default function MyMeals() {
               <Link
                 key={s.id}
                 to={`/meals/${s.id}`}
-                className="group block rounded-2xl border border-stone-200 bg-white p-5 shadow-sm hover:border-amber-200 hover:shadow-md transition-all"
+                className="group block rounded-2xl border border-gray-700 bg-gray-800 p-5 shadow-sm hover:border-amber-700/50 hover:shadow-md transition-all"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold text-stone-800 group-hover:text-amber-700 transition-colors truncate">
+                  <h3 className="font-semibold text-white group-hover:text-amber-700 transition-colors truncate">
                     {title}
                   </h3>
                   {ver && (
-                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
+                    <span className="rounded-full bg-gray-700 px-2 py-0.5 text-xs font-medium text-gray-300">
                       {ver}
                     </span>
                   )}
                 </div>
-                <div className="mt-2 flex items-center gap-3 text-sm text-stone-500">
+                <div className="mt-2 flex items-center gap-3 text-sm text-gray-400">
                   {started && <span>{started}</span>}
                   {rating !== null && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/20 px-2 py-0.5 text-indigo-300">
                       ⭐ {rating}
                     </span>
                   )}
                 </div>
-                <div className="mt-2 text-xs text-stone-400">
+                <div className="mt-2 text-xs text-gray-500">
                   Steps: {s.step_durations_seconds?.length || 0}
                 </div>
               </Link>

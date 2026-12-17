@@ -41,8 +41,8 @@ export function servingsLabel(servings) {
 
 const LABEL_STYLES = {
   difficulty: "bg-violet-100 text-violet-800 border-violet-200 hover:bg-violet-200",
-  course: "bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200",
-  cuisine: "bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-200",
+  course: "bg-emerald-900/40 text-emerald-200 border-emerald-800 hover:bg-emerald-900/60",
+  cuisine: "bg-amber-900/40 text-amber-200 border-amber-700/50 hover:bg-amber-900/60",
 };
 
 /** Difficulty, course and cuisine labels that the version gives, in that order. */
